@@ -405,12 +405,6 @@ details p {
   transform-origin:0 0;
   transform:scale(var(--k))
 }
-#rail .cap {
-  position:absolute;
-  font:italic 23px/1.15 C;
-  color:#ff8969;
-  width:230px
-}
 #rail .in {
   position:absolute;
   left:6vw;
@@ -832,12 +826,6 @@ dialog .fr {
   margin:18px 0 30px;
   background:#a9c7bf
 }
-dialog .co {
-  display:grid;
-  grid-template-columns:2fr 1fr;
-  gap:50px;
-  margin-top:22px
-}
 dialog p+p {
   margin-top:12px
 }
@@ -931,9 +919,6 @@ dialog p+p {
   }
   #rail:before {
     content:none
-  }
-  #rail .cap {
-    display:none
   }
   #paper {
     margin:0 -5vw
@@ -1029,10 +1014,6 @@ dialog p+p {
   }
   #fold {
     display:none
-  }
-  dialog .co {
-    grid-template-columns:1fr;
-    gap:24px
   }
 }
 @media(prefers-reduced-motion:reduce) {
