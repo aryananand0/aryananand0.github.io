@@ -13,7 +13,7 @@ python3 -m http.server 4173 --bind 127.0.0.1
 - `sea.js` draws the Projects sea on one canvas behind the words: the bubbles, the animals, the anchor that turns the lights off, and the lighthouse on the way into Research. It loads after `site.js`. To give a project its own animation, add it to `scene`; otherwise its picture is used.
 - `media/` has the videos and pictures for projects.
 - `style.css` has the layout and colors. Screens up to 960px wide use the phone layout.
-- `site.js` moves the camera, and runs the map, skills, projects and contact form. The camera position for each section is in `measure()`. The skill notes are in `SKILLS`.
+- `site.js` moves the camera, and runs the map, skills, projects and contact form. The camera position for each section is in `measure()`, and the map's stops, labels and route are in `PLACES`. The skill notes are in `SKILLS`.
 - `art/` has the engravings. The site uses whale, ship, shell, oak, cloud, letter, moon, iris, `sea-ink`, `rail-web`, `stars.svg` and `share.jpg` (the picture shown when the link is shared).
 - `fonts/` has Cormorant Garamond with its license.
 

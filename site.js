@@ -289,27 +289,56 @@ $('#seal').onclick = async () => {
   }
 };
 
-/* ---------- Map: the same picture with every section labelled ---------- */
+/* ---------- Map: a sea chart of the same picture, with a route through the sections ---------- */
 
 const map = $('#map');
-const PLACES = [ // section, name, description, x, y in the picture
-  ['start', 'Start', 'Introduction', 330, 560],
-  ['experience', 'Experience', 'LPL and AgFirst', 572, 300],
-  ['projects', 'Projects', 'What I’ve built', 720, 985],
-  ['research', 'Research', 'Drones and railroads', 1240, 210],
-  ['about', 'About me', 'Product and engineering', 1110, 372],
-  ['education', 'Education', 'Degree, teaching, skills', 860, 215],
-  ['contact', 'Contact', 'Email and links', 330, 165],
+// section, name, description, thumbnail on a phone, then in the picture: the stop on the route,
+// the label, which side of the label faces that point, and the route from the stop before
+const PLACES = [
+  ['start', 'Start', 'Introduction', 'whale', [70, 700], [40, 600], 'c', ''],
+  ['experience', 'Experience', 'LPL and AgFirst', 'ship', [566, 338], [462, 286], 'r', 'C260 700 450 620 566 338'],
+  ['projects', 'Projects', 'What I’ve built', '', [330, 1040], [285, 1040], 'r', 'C490 560 200 770 330 1040'],
+  ['research', 'Research', 'Drones and railroads', 'shell', [1322, 128], [1352, 26], 'l', 'C360 1370 1890 1390 1880 800C1874 420 1700 190 1322 128'],
+  ['about', 'About me', 'Product and engineering', 'iris', [1136, 347], [1404, 452], 'l', 'C1210 150 1130 240 1136 347'],
+  ['education', 'Education', 'Degree, teaching, skills', 'oak', [905, 170], [935, 28], 'l', 'C1110 240 1000 170 905 170'],
+  ['contact', 'Contact', 'Email and links', 'letter', [238, 92], [96, 182], 'c', 'C790 -40 460 -70 238 92'],
 ].filter(([id]) => id !== 'projects' || projects.length);
 
-const mapLinks = PLACES.map(([id, name, text]) => {
-  const a = make('a', '', name);
+const mapLinks = PLACES.map(([id, name, text, art, , , side], i) => {
+  const a = make('a', side);
   a.href = '#' + id;
-  a.append(make('small', '', text));
+  const thumb = make('span', 'th ' + id);
+  if (art) thumb.append(image(`art/${art}.webp`));
+  const words = make('span');
+  words.append(name, make('small', '', text));
+  a.append(thumb, words);
   a.onclick = () => map.close();
+  a.onpointerenter = a.onfocus = () => sail(i);
   $('#ml').append(a);
   return a;
 });
+
+// every project is a bubble under the sea and opens from here
+const minis = projects.map((p, i) => {
+  const b = make('button', 'mini');
+  const disc = make('span', 'port');
+  disc.append(cover(p, i));
+  b.append(disc, make('span', 'nn', p.title));
+  b.onclick = () => {
+    const el = document.getElementById('project-' + slug(p));
+    map.close();
+    el.scrollIntoView({ block: 'center', behavior: 'instant' });
+    openProject(p, $('.port', el));
+  };
+  b.onpointerenter = b.onfocus = () => sail(PLACES.findIndex(([id]) => id === 'projects'));
+  return b;
+});
+if (minis.length) {
+  const row = make('div', 'minis');
+  row.append(...minis);
+  mapLinks.find(a => a.hash === '#projects').after(row);
+}
+$('#ml').onpointerleave = () => sail(whereNow());
 
 const picture = $('#cam').cloneNode(true);
 picture.removeAttribute('id');
@@ -317,23 +346,92 @@ $$('[id]', picture).forEach(el => {
   el.className = 'map-' + el.id;
   el.removeAttribute('id');
 });
+// the sea carries on past both edges of the picture
+const sea = $('img[src*="sea-ink"]', picture);
+[-2730, 1870].forEach(x => {
+  const more = sea.cloneNode();
+  more.style.left = x + 'px';
+  more.style.transform = 'scaleX(-1)';
+  sea.before(more);
+});
 const letter = image('art/letter.webp');
-letter.style.cssText = 'width:300px;left:180px;top:20px';
+letter.style.cssText = 'width:270px;left:-39px;top:38px';
 picture.append(letter);
+
+const waves = Array.from({ length: 9 }, (_, i) => `M-2600 ${985 + i * 44}` + `q90 ${-16 - i % 3 * 5} 180 0t180 0`.repeat(17)).join('');
+const start = ([x, y]) => `M${x} ${y}`;
+const route = PLACES.map((p, i) => i ? p[7] : start(p[4])).join('');
+const rose = Array.from({ length: 16 }, (_, i) => {
+  const long = i % 4 ? i % 2 ? 40 : 62 : 104;
+  return `<g transform="rotate(${i * 22.5})"><path d="M0 0L-${long / 8} -${long / 5}L0 -${long}Z" fill="#fffdf6"/><path d="M0 0L${long / 8} -${long / 5}L0 -${long}Z" fill="#1d1b18"/></g>`;
+}).join('');
+picture.insertAdjacentHTML('beforeend', `<svg width="1" height="1" fill="none">
+  <path class="waves" d="${waves}"/>
+  <g transform="translate(1640 640)" stroke="#1d1b18" stroke-width="1.5"><circle r="74"/><circle r="80"/>${rose}</g>
+  <path class="way under" d="${route}"/><path class="way" d="${route}"/>
+  ${PLACES.map(p => `<circle class="stop" cx="${p[4][0]}" cy="${p[4][1]}" r="11"/>`).join('')}
+  <path class="lead" d="M1158 352L1388 434"/><g class="me"><circle r="21"/></g></svg>`);
 $('#mp').append(picture);
 
-function openMap() {
-  const k = phone ? vw / 960 : Math.min(vw / 1440, vh / 1080);
-  const x = phone ? vw / 2 - 950 * k : (vw - 1440 * k) / 2;
-  const y = phone ? 30 : (vh - 1080 * k) / 2;
+const whereNow = () => Math.max(0, mapLinks.findIndex(a => a.classList.contains('here')));
+const way = $('.way', picture);
+const me = $('.me', picture);
+let legs = null; // how far along the route each stop is
+let at = 0;
+let sailing = 0;
+function sail(i, jump) {
+  if (phone || !map.open) return;
+  if (!legs) {
+    let far = 0;
+    legs = PLACES.map((p, n) => {
+      if (!n) return 0;
+      const leg = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      leg.setAttribute('d', start(PLACES[n - 1][4]) + p[7]);
+      return far += leg.getTotalLength();
+    });
+  }
+  cancelAnimationFrame(sailing);
+  const from = at;
+  const to = legs[i];
+  const time = jump || reduced.matches ? 1 : Math.min(1100, 350 + Math.abs(to - from) * .3);
+  let began;
+  const step = now => {
+    began ??= now;
+    const k = time === 1 ? 1 : clamp((now - began) / time);
+    at = mix(from, to, ease(k));
+    const { x, y } = way.getPointAtLength(at);
+    me.setAttribute('transform', `translate(${x} ${y})`);
+    if (k < 1) sailing = requestAnimationFrame(step);
+  };
+  if (time === 1) step(0);
+  else sailing = requestAnimationFrame(step);
+}
+
+function layMap() {
+  // the chart shows this much of the picture, from the sky down to the projects
+  const k = phone ? vw / 1400 : Math.min(vh / 1440, vw / 2200);
+  const x = phone ? vw / 2 - 945 * k : vw / 2 - 850 * k;
+  const y = phone ? 42 : 112 * k + Math.max(0, vh - 1440 * k) * .35;
   picture.style.transform = `translate(${x}px,${y}px) scale(${k})`;
   mapLinks.forEach((a, i) => {
-    a.style.left = phone ? '' : x + PLACES[i][3] * k + 'px';
-    a.style.top = phone ? '' : y + PLACES[i][4] * k + 'px';
+    const [px, py] = PLACES[i][5];
+    a.style.left = phone ? '' : x + px * k + 'px';
+    a.style.top = phone ? '' : y + py * k + 'px';
   });
-  map.showModal();
+  const gap = Math.min(192, 960 / Math.max(1, minis.length - 1));
+  minis.forEach((b, i) => {
+    const size = Math.min(projects[i].size === 'medium' ? 178 : 132, gap * .84);
+    b.style.setProperty('--d', phone ? '' : size * k + 'px');
+    b.style.left = phone ? '' : x + (500 + i * gap) * k + 'px';
+    b.style.top = phone ? '' : y + (1030 + (i % 2 ? 20 : -14)) * k + 'px';
+  });
 }
-$('#mb').onclick = openMap;
+$('#mb').onclick = () => {
+  layMap();
+  map.showModal();
+  sail(whereNow(), true);
+};
+addEventListener('resize', () => { if (map.open) layMap(); });
 $('#mc').onclick = () => map.close();
 
 /* ---------- Camera ---------- */
@@ -463,7 +561,10 @@ function draw() {
 
   const current = '#' + sections[Math.min(6, Math.floor(h + .5))].id;
   navLinks.forEach(a => a.hash === current ? a.setAttribute('aria-current', 'location') : a.removeAttribute('aria-current'));
-  mapLinks.forEach(a => a.classList.toggle('here', a.hash === current));
+  mapLinks.forEach(a => {
+    a.classList.toggle('here', a.hash === current);
+    a.hash === current ? a.setAttribute('aria-current', 'location') : a.removeAttribute('aria-current');
+  });
   $('#home').classList.toggle('lo', h > (projects.length ? 1.5 : 2.4) && h < 4.6);
   // hide the logo while a heading passes under it
   $('#home').classList.toggle('un', headings.some(el => {
