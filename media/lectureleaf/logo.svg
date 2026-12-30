@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="100 100 824 824" width="1024" height="1024" role="img" aria-label="LectureLeaf app icon: a page with a lifted, curling corner crossed by a listening gesture">
+  <title>LectureLeaf — app icon</title>
+  <desc>Concept B, Turning Leaf, laid out for a macOS app icon: the artwork sits inside the standard 824×824 rounded-rectangle body rather than filling the canvas edge to edge.</desc>
+
+  <!-- macOS icon geometry. The canvas is 1024 square, the icon body is 824 square inset by
+       100 on every side, and the corner radius is 0.225 of the body. Drawing full-bleed
+       instead would look wrong beside every other icon in the Dock. -->
+  <rect x="100" y="100" width="824" height="824"  fill="#F4F1EA"/>
+
+  <!-- Concept B, scaled about its own centre into the icon body. Stroke widths scale with
+       it, which is what makes the mark read as boldly here as it does at full size. -->
+  <g transform="translate(512 512) scale(0.95) translate(-517 -524)">
+    <g fill="none" stroke="#2B2B2E" stroke-width="28" stroke-linecap="round" stroke-linejoin="round">
+      <!-- A sheet with one corner lifting. A page being turned is also the shape of a leaf
+           tip, so the name arrives without anything botanical being drawn. -->
+      <path d="M296 250
+               C 428 224, 556 220, 640 232
+               C 688 288, 728 336, 760 372
+               C 748 552, 726 706, 700 812
+               C 552 828, 404 824, 288 804
+               C 274 636, 276 418, 296 250 Z"/>
+
+      <!-- The fold. It is the strongest thing in the silhouette, and the part that still
+           identifies the icon when it is tiny. Drawn as an open stroke. Closing it back on itself left a thin
+           sliver between the two curves that rendered as a tear rather than a fold. -->
+      <path d="M640 232
+               C 654 292, 664 336, 676 366
+               C 712 380, 740 380, 760 372"/>
+
+      <!-- Writing, kept below the gesture so the two do not compete. -->
+      <path d="M368 646 C 452 636, 560 638, 656 646"/>
+      <path d="M368 726 C 424 718, 490 718, 542 724"/>
+    </g>
+
+    <!-- One listening pass across the sheet, decaying to the right so it reads as speech
+         being taken down rather than as a waveform graphic. -->
+    <path d="M338 500
+             C 372 412, 406 412, 436 500
+             C 464 586, 496 588, 524 506
+             C 548 438, 580 442, 604 498
+             C 624 542, 652 530, 692 520"
+          fill="none" stroke="#B3542F" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>
